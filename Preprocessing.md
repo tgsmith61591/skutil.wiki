@@ -37,7 +37,7 @@ prob = stats.probplot(transformer.transform(Xdf)[:,0], dist=stats.norm, plot=ax2
 ax2.set_title('Probplot after Box-Cox transformation')
 ```
 
-![Transformed vs. Non-transformed](https://github.com/tgsmith61591/skutil/tree/master/doc/images/bc_ex1.png)
+![Transformed vs. Non-transformed](https://raw.githubusercontent.com/tgsmith61591/skutil/master/doc/images/bc_ex1.png)
 
 
 
