@@ -55,7 +55,7 @@ pipe = Pipeline([
 >>> pipe.fit_transform(df)
 ```
 
-| some_pct | some_currency |country.0|country.1|country.2|country.NA|
+| some_pct | some_currency |country.FRA|country.MEX|country.USA|country.NA|
 |----------|---------------|---------|---------|---------|----------|
 | 0.396543 | 2.964437e+13  | 0.0     | 0.0     | 1.0     | 0.0      |
 | 0.396547 | 5.656215e+12  | 0.0     | 1.0     | 0.0     | 0.0      |
