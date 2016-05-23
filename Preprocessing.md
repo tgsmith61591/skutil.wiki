@@ -126,7 +126,7 @@ o = OneHotCategoricalEncoder(as_df=False).fit(x)
 
 ## We can extract the new names:
 >>> o.trans_nms_
-['n', 'A.0', 'A.1', 'A.2', 'A.NA', 'B.0', 'B.1', 'B.NA', 'C.0', 'C.1', 'C.NA']
+['n', 'A.FRA', 'A.MEX', 'A.USA', 'A.NA', 'B.GRN', 'B.RED', 'B.NA', 'C.a', 'C.b', 'C.NA']
 
 ## Notice we have one extra factor level for each column (i.e., 'A.NA').
 ## This is to hold factor levels in testing that we didn't see in training.
