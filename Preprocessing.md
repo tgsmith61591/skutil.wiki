@@ -1,18 +1,69 @@
 Transformers
 ============
+All transformers in skutil will take the arg `cols=None` (None being the default, which will automatically use all columns), which allows transformers to operate only on a subset of columns rather than the entire matrix. See `SelectiveMixin` for more information on the selective nature of some transformers.
 
 Currently implemented `TransformerMixin` classes:
 - `BoxCoxTransformer`
-  - Will ignore sparse dummy columns produced by Encoder classes
+  - Estimate lambda parameters to perform the (BoxCox transformation)[https://en.wikipedia.org/wiki/Power_transform#Box.E2.80.93Cox_transformation]
 - `YeoJohnsonTransformer`
-  - Will ignore sparse dummy columns produced by Encoder classes
+  - Estimate lambda parameters to perform the (YeoJohnson transformation)[https://www.stat.umn.edu/arc/yjpower.pdf]
 - `SpatialSignTransformer`
+  - Estimate the parameters for the (Spatial Sign transformation)[http://www.ncbi.nlm.nih.gov/pubmed/16711760]
 - `SelectiveImputer`
-- `SelectivePCA`
+  - Impute a select set of features, leaving the others as they are
 - `SelectiveScaler`
+  - Scale a select set of features, leaving the others as they are
+- `FunctionMapper`
+  - Map a function to a set of features (useful for extremely messy incoming data).
+  - Imagine we have the following dataframe in pandas (stored in `df`):
 
-All transformers in skutil will take the arg `cols=None` (None being the default, which will automatically use all columns), which allows transformers to operate only on a subset of columns rather than the entire matrix.
+| country | some_pct | some_currency |
+|---------|----------|---------------|
+| USA     | 56%      | $75,000       |
+| MEX     | 62%      | $42,000       |
+| FRA     | 75%      | $68,000       |
 
+```python
+import pandas as pd
+from skutil.preprocessing import FunctionMapper
+
+def fun(x):
+    return x.replace('[\$,%]', '', regex=True).astype(float)
+
+transformer = FunctionMapper(cols=['some_pct','some_currency'], fun=fun).fit(df)
+>>> transformer.transform(df)
+```
+
+...will yield:
+
+| country | some_pct | some_currency |
+|---------|----------|---------------|
+| USA     | 56.0     | 75000.0       |
+| MEX     | 62.0     | 42000.0       |
+| FRA     | 75.0     | 68000.0       |
+
+This can easily be put into a sklearn `Pipeline`, for example:
+
+```python
+from sklearn.pipeline import Pipeline
+pipe = Pipeline([
+    ('function_1', FunctionMapper(cols=['some_pct','some_currency'], fun=fun)), # the function mapper
+    ('encoder',    OneHotCategoricalEncoder()), # maybe we want the next step to encode the categorical feature
+    ('bc',         BoxCoxTransformer(cols=['some_pct','some_currency'])) # maybe now we want to transform these
+])
+
+>>> pipe.fit_transform(df)
+```
+
+| some_pct | some_currency |country.0|country.1|country.2|country.NA|
+|----------|---------------|---------|---------|---------|----------|
+| 0.396543 | 2.964437e+13  | 0.0     | 0.0     | 1.0     | 0.0      |
+| 0.396547 | 5.656215e+12  | 0.0     | 1.0     | 0.0     | 0.0      |
+| 0.396551 | 2.240639e+13  | 1.0     | 0.0     | 0.0     | 0.0      |
+
+      
+
+#### Example of BoxCox transformation results:
 
 ```python
 ## Example using BoxCoxTransformer
